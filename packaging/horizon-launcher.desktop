@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Horizon Launcher
+Comment=Modern Rust Minecraft client launcher for Linux
+Exec=horizon-launcher
+Icon=horizon-launcher
+Terminal=false
+Type=Application
+Categories=Game;Utility;
+StartupWMClass=horizon-launcher

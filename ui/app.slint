@@ -1,0 +1,1146 @@
+import { LineEdit, ScrollView } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+export { Theme }
+
+component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <bool> active;
+    callback clicked();
+
+    height: 40px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.active ? Theme.accent.with-alpha(0.38) : (ta.has-hover ? Theme.border : transparent);
+    background: root.active
+        ? Theme.accent-soft
+        : (ta.pressed ? Theme.surface-subtle : (ta.has-hover ? Theme.surface-hover : transparent));
+    animate background { duration: 120ms; easing: ease-out; }
+    animate border-color { duration: 120ms; easing: ease-out; }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        alignment: start;
+
+        Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 5px;
+            height: 5px;
+            border-radius: 3px;
+            background: root.active ? Theme.accent : (ta.has-hover ? Theme.text-secondary : transparent);
+            animate background { duration: 120ms; easing: ease-out; }
+        }
+
+        Text {
+            text: root.label;
+            color: root.active ? Theme.text-primary : (ta.has-hover ? Theme.text-primary : Theme.text-secondary);
+            font-size: 13px;
+            font-weight: root.active ? 700 : 500;
+            vertical-alignment: center;
+            animate color { duration: 120ms; easing: ease-out; }
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component ActionButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> enabled: true;
+    in property <bool> active: false;
+    callback clicked();
+
+    height: root.primary ? 44px : 34px;
+    min-width: root.primary ? 156px : 72px;
+    border-radius: 8px;
+    border-width: root.primary ? 0px : 1px;
+    border-color: root.danger
+        ? Theme.danger.with-alpha(0.55)
+        : (root.active ? Theme.accent : Theme.border);
+    background: !root.enabled
+        ? Theme.surface-subtle
+        : root.danger
+            ? (ta.pressed ? #dc2626 : (ta.has-hover ? #ef4444 : Theme.danger.with-alpha(0.18)))
+            : root.primary
+                ? (ta.pressed ? Theme.accent.darker(0.16) : (ta.has-hover ? Theme.accent-hover : Theme.accent))
+                : root.active
+                    ? Theme.accent-soft
+                    : (ta.pressed ? Theme.surface-subtle : (ta.has-hover ? Theme.surface-hover : Theme.surface));
+    animate background { duration: 115ms; easing: ease-out; }
+    animate border-color { duration: 115ms; easing: ease-out; }
+
+    HorizontalLayout {
+        padding-left: root.primary ? 22px : 14px;
+        padding-right: root.primary ? 22px : 14px;
+        alignment: center;
+
+        Text {
+            text: root.text;
+            color: !root.enabled
+                ? Theme.text-secondary
+                : root.primary
+                    ? Theme.accent-fg
+                    : root.danger
+                        ? (ta.has-hover ? #ffffff : Theme.danger)
+                        : (root.active ? Theme.accent : Theme.text-primary);
+            font-size: root.primary ? 14px : 12px;
+            font-weight: root.primary ? 800 : 600;
+            vertical-alignment: center;
+            horizontal-alignment: center;
+            animate color { duration: 115ms; easing: ease-out; }
+        }
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+component DepRow inherits Rectangle {
+    in property <string> name;
+    in property <string> probe;
+    in property <string> detail;
+    in property <bool> ok;
+    in property <string> ok-label;
+    in property <string> missing-label;
+
+    min-height: 60px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.ok ? Theme.border : Theme.warning.with-alpha(0.45);
+    background: Theme.surface;
+
+    HorizontalLayout {
+        padding: 14px;
+        spacing: 12px;
+        alignment: space-between;
+
+        VerticalLayout {
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.name;
+                color: Theme.text-primary;
+                font-size: 13px;
+                font-weight: 700;
+            }
+            Text {
+                text: root.probe + "  ·  " + root.detail;
+                color: Theme.text-secondary;
+                font-size: 11px;
+                overflow: elide;
+            }
+        }
+
+        Text {
+            text: root.ok ? root.ok-label : root.missing-label;
+            color: root.ok ? Theme.success : Theme.warning;
+            font-size: 12px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+}
+
+component StageDot inherits Rectangle {
+    in property <int> step;
+    in property <int> current-stage;
+    in property <string> label;
+
+    property <bool> done: root.current-stage > root.step || root.current-stage >= 7;
+    property <bool> active: root.current-stage == root.step;
+
+    height: 36px;
+    horizontal-stretch: 1;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: root.active ? Theme.accent : (root.done ? Theme.accent.with-alpha(0.4) : Theme.border);
+    background: root.active ? Theme.accent-soft : (root.done ? Theme.surface-subtle : Theme.surface);
+
+    HorizontalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+        spacing: 6px;
+        alignment: center;
+
+        Text {
+            text: root.done ? "✓" : "\{root.step}";
+            color: (root.done || root.active) ? Theme.accent : Theme.text-secondary;
+            font-size: 11px;
+            font-weight: 800;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.label;
+            color: (root.done || root.active) ? Theme.text-primary : Theme.text-secondary;
+            font-size: 10px;
+            font-weight: root.active ? 700 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+    }
+}
+
+component AccentSwatch inherits Rectangle {
+    in property <color> swatch;
+    in property <string> hex;
+    in property <string> current;
+    callback picked(string);
+
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    background: root.swatch;
+    border-width: root.current == root.hex ? 3px : (ta.has-hover ? 2px : 1px);
+    border-color: root.current == root.hex ? Theme.text-primary : Theme.border;
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.picked(root.hex); }
+    }
+}
+
+export component MainWindow inherits Window {
+    title: "Horizon Launcher";
+    min-width: 1040px;
+    min-height: 700px;
+    preferred-width: 1160px;
+    preferred-height: 760px;
+    background: Theme.canvas;
+
+    // Navigation & modal state
+    in-out property <int> active-page: 0;
+    in-out property <bool> confirm-remove-open: false;
+
+    // Live runtime state
+    in-out property <bool> is-installed: false;
+    in-out property <bool> is-busy: false;
+    in-out property <int> active-stage: 0;
+    in-out property <float> progress-percent: 0.0;
+    in-out property <int> concurrency-setting: 0;
+    in-out property <int> effective-concurrency: 8;
+    in-out property <string> status-text: "Ready";
+    in-out property <string> download-speed: "0.00 MB/s";
+    in-out property <string> current-file: "—";
+    in-out property <string> files-progress: "0 / 0";
+    in-out property <string> bytes-progress: "0 B";
+    in-out property <string> cache-hits-text: "0";
+    in-out property <string> log-text: "";
+    in-out property <string> error-text: "";
+    in-out property <string> notice-text: "";
+
+    in-out property <string> client-version: "Not installed";
+    in-out property <string> installed-tag: "—";
+    in-out property <string> available-tag: "—";
+    in-out property <string> mc-version: "Auto (--launch-api)";
+    in-out property <string> active-nickname: "Player";
+    in-out property <string> nickname-draft: "Player";
+    in-out property <string> game-dir: "~/.local/share/horizon-launcher/instances/default";
+    in-out property <string> download-dir: "~/.local/share/horizon-launcher/downloads";
+
+    in-out property <string> current-lang: "en";
+    in-out property <string> current-theme: "dark";
+    in-out property <string> current-accent: "#10b981";
+    in-out property <string> current-distro: "arch";
+    in-out property <string> install-cmd: "sudo pacman -Syu --needed jdk25-openjdk";
+
+    in-out property <bool> use-wayland: true;
+    in-out property <bool> fullscreen: false;
+    in-out property <string> resolution-label: "1280x720";
+
+    // Dependency checks
+    in-out property <bool> dep-alsa-ok: false;
+    in-out property <string> dep-alsa-detail: "pending";
+    in-out property <bool> dep-systemd-ok: false;
+    in-out property <string> dep-systemd-detail: "pending";
+    in-out property <bool> dep-vulkan-ok: false;
+    in-out property <string> dep-vulkan-detail: "pending";
+    in-out property <bool> dep-java-ok: false;
+    in-out property <string> dep-java-detail: "pending";
+
+    // Localized UI strings
+    in-out property <string> label-nav-home: "Home";
+    in-out property <string> label-nav-install: "Installation";
+    in-out property <string> label-nav-system: "System";
+    in-out property <string> label-nav-profiles: "Profiles";
+    in-out property <string> label-nav-settings: "Settings";
+    in-out property <string> label-play: "INSTALL";
+    in-out property <string> label-fetch: "Fetch Releases";
+    in-out property <string> label-check-ready: "Check Ready";
+    in-out property <string> label-cancel: "Pause / Cancel";
+    in-out property <string> label-remove: "Remove Release";
+    in-out property <string> label-recheck: "Re-check";
+    in-out property <string> label-save: "Save";
+    in-out property <string> label-open-dir: "Open Folder";
+    in-out property <string> label-ok: "Installed";
+    in-out property <string> label-missing: "Missing";
+    in-out property <string> label-theme: "Theme";
+    in-out property <string> label-accent: "Accent Color";
+    in-out property <string> label-concurrency: "Download Concurrency";
+    in-out property <string> label-display: "Display & Launch";
+    in-out property <string> label-install-title: "Horizon Installation Pipeline";
+    in-out property <string> label-system-title: "System Requirements";
+    in-out property <string> label-profiles-title: "Player Profile";
+    in-out property <string> label-settings-title: "Appearance & Game Settings";
+    in-out property <string> label-sudo-note: "Run manually in your terminal — the launcher never executes sudo automatically.";
+    in-out property <string> label-confirm-title: "Remove Installed Release?";
+    in-out property <string> label-confirm-desc: "Deletes the Horizon release binaries and prepared cache. Your worlds, saves, and settings in instances/ will remain intact.";
+    in-out property <string> label-confirm-yes: "Remove Release";
+    in-out property <string> label-confirm-no: "Keep It";
+
+    // Rust callbacks
+    callback primary-action();
+    callback fetch-releases();
+    callback check-ready();
+    callback cancel-install();
+    callback check-deps();
+    callback select-distro(string);
+    callback switch-language(string);
+    callback set-theme(string);
+    callback set-accent(string);
+    callback set-concurrency(int);
+    callback confirm-remove-release();
+    callback save-profile(string);
+    callback toggle-wayland();
+    callback toggle-fullscreen();
+    callback set-resolution(int, int);
+    callback open-game-dir();
+    callback clear-banners();
+
+    // Main layout
+    HorizontalLayout {
+        // Left Sidebar
+        Rectangle {
+            width: 224px;
+            background: Theme.sidebar;
+            border-width: 1px;
+            border-color: Theme.border;
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 6px;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    padding-bottom: 14px;
+                    Rectangle {
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 8px;
+                        clip: true;
+                        Image {
+                            source: @image-url("assets/app_emblem.jpg");
+                            width: 100%;
+                            height: 100%;
+                            image-fit: cover;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 1px;
+                        Text {
+                            text: "Horizon";
+                            color: Theme.text-primary;
+                            font-size: 15px;
+                            font-weight: 800;
+                        }
+                        Text {
+                            text: "Rust Client Launcher";
+                            color: Theme.text-secondary;
+                            font-size: 10px;
+                            font-weight: 500;
+                        }
+                    }
+                }
+
+                NavItem { label: root.label-nav-home;     active: root.active-page == 0; clicked => { root.active-page = 0; } }
+                NavItem { label: root.label-nav-install;  active: root.active-page == 1; clicked => { root.active-page = 1; } }
+                NavItem { label: root.label-nav-system;   active: root.active-page == 2; clicked => { root.active-page = 2; } }
+                NavItem { label: root.label-nav-profiles; active: root.active-page == 3; clicked => { root.active-page = 3; } }
+                NavItem { label: root.label-nav-settings; active: root.active-page == 4; clicked => { root.active-page = 4; } }
+
+                Rectangle { vertical-stretch: 1; }
+
+                Rectangle {
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    background: Theme.surface;
+                    VerticalLayout {
+                        padding: 10px;
+                        spacing: 2px;
+                        Text {
+                            text: root.active-nickname;
+                            color: Theme.text-primary;
+                            font-size: 12px;
+                            font-weight: 700;
+                            overflow: elide;
+                        }
+                        Text {
+                            text: root.is-installed ? root.installed-tag : root.client-version;
+                            color: Theme.text-secondary;
+                            font-size: 10px;
+                            overflow: elide;
+                        }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    padding-top: 8px;
+                    ActionButton {
+                        text: "EN";
+                        horizontal-stretch: 1;
+                        active: root.current-lang == "en";
+                        clicked => { root.switch-language("en"); }
+                    }
+                    ActionButton {
+                        text: "RU";
+                        horizontal-stretch: 1;
+                        active: root.current-lang == "ru";
+                        clicked => { root.switch-language("ru"); }
+                    }
+                }
+            }
+        }
+
+        // Right Content Area
+        Rectangle {
+            horizontal-stretch: 1;
+            background: Theme.canvas;
+
+            VerticalLayout {
+                padding: 0px;
+                spacing: 0px;
+
+                sv := ScrollView {
+                    vertical-stretch: 1;
+                    content-width: self.width;
+                    content-height: Math.max(
+                        self.height,
+                        root.active-page == 0 ? page0.preferred-height
+                            : root.active-page == 1 ? page1.preferred-height
+                            : root.active-page == 2 ? page2.preferred-height
+                            : root.active-page == 3 ? page3.preferred-height
+                            : page4.preferred-height
+                    );
+
+                    Rectangle {
+                        width: sv.content-width;
+                        height: sv.content-height;
+
+                        // PAGE 0: HOME (Hero Banner, transient Progress Bar, Profile & Quick Actions)
+                        page0 := VerticalLayout {
+                            x: 0px;
+                            y: root.active-page == 0 ? 0px : 8px;
+                            width: parent.width;
+                            padding: 24px;
+                            spacing: 18px;
+                            alignment: start;
+                            visible: root.active-page == 0;
+                            opacity: root.active-page == 0 ? 1.0 : 0.0;
+                            animate opacity { duration: 135ms; easing: ease-out; }
+                            animate y { duration: 140ms; easing: ease-out; }
+
+                            Rectangle {
+                                height: 320px;
+                                border-radius: 12px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                clip: true;
+
+                                Image {
+                                    source: Theme.is-dark ? @image-url("assets/hero_dusk.jpg") : @image-url("assets/hero_daybreak.jpg");
+                                    width: 100%;
+                                    height: 100%;
+                                    image-fit: cover;
+                                }
+
+                                Rectangle {
+                                    width: 100%;
+                                    height: 100%;
+                                    background: @linear-gradient(180deg, #06090c14 0%, #06090cb8 65%, #06090ce8 100%);
+                                }
+
+                                VerticalLayout {
+                                    padding: 26px;
+                                    alignment: end;
+                                    spacing: 8px;
+
+                                    Text {
+                                        text: "HORIZON RUST CLIENT  ·  LINUX X86_64";
+                                        color: #6ee7b7;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                        letter-spacing: 0.8px;
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 16px;
+
+                                        VerticalLayout {
+                                            spacing: 4px;
+                                            horizontal-stretch: 1;
+                                            Text {
+                                                text: "Horizon Client";
+                                                color: #f8fafc;
+                                                font-size: 34px;
+                                                font-weight: 800;
+                                            }
+                                            Text {
+                                                text: root.client-version + "  ·  " + root.mc-version + "  ·  " + root.active-nickname;
+                                                color: #e2e8f0;
+                                                font-size: 13px;
+                                            }
+                                            Text {
+                                                text: root.status-text;
+                                                color: root.error-text != "" ? #fca5a5 : #6ee7b7;
+                                                font-size: 12px;
+                                                overflow: elide;
+                                            }
+                                        }
+
+                                        VerticalLayout {
+                                            alignment: end;
+                                            ActionButton {
+                                                text: root.is-busy ? "..." : root.label-play;
+                                                primary: true;
+                                                enabled: !root.is-busy;
+                                                clicked => { root.primary-action(); }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Transient progress bar: shown strictly while installing/verifying, disappears when finished
+                            if root.is-busy: Rectangle {
+                                height: 68px;
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding: 12px;
+                                    spacing: 6px;
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        Text {
+                                            text: root.current-file + "  ·  " + root.files-progress;
+                                            color: Theme.text-primary;
+                                            font-size: 12px;
+                                            overflow: elide;
+                                            horizontal-stretch: 1;
+                                        }
+                                        Text {
+                                            text: root.download-speed;
+                                            color: Theme.accent;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                        }
+                                    }
+                                    Rectangle {
+                                        height: 7px;
+                                        border-radius: 4px;
+                                        background: Theme.surface-subtle;
+                                        clip: true;
+                                        Rectangle {
+                                            x: 0;
+                                            width: parent.width * Math.clamp(root.progress-percent / 100.0, 0.0, 1.0);
+                                            height: parent.height;
+                                            border-radius: 4px;
+                                            background: Theme.accent;
+                                            animate width { duration: 150ms; easing: ease-out; }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Active Profile card
+                            Rectangle {
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: profile-ta.has-hover ? Theme.accent.with-alpha(0.45) : Theme.border;
+                                background: profile-ta.has-hover ? Theme.surface-hover : Theme.surface;
+                                animate background { duration: 120ms; easing: ease-out; }
+                                animate border-color { duration: 120ms; easing: ease-out; }
+
+                                HorizontalLayout {
+                                    padding: 16px;
+                                    spacing: 14px;
+                                    alignment: space-between;
+
+                                    HorizontalLayout {
+                                        spacing: 14px;
+                                        horizontal-stretch: 1;
+                                        Rectangle {
+                                            width: 48px;
+                                            height: 48px;
+                                            border-radius: 10px;
+                                            clip: true;
+                                            Image {
+                                                source: @image-url("assets/app_emblem.jpg");
+                                                width: 100%;
+                                                height: 100%;
+                                                image-fit: cover;
+                                            }
+                                        }
+                                        VerticalLayout {
+                                            alignment: center;
+                                            spacing: 2px;
+                                            Text {
+                                                text: root.current-lang == "ru" ? "Активный профиль" : "Active Profile";
+                                                color: Theme.text-secondary;
+                                                font-size: 11px;
+                                            }
+                                            Text {
+                                                text: root.active-nickname;
+                                                color: Theme.text-primary;
+                                                font-size: 16px;
+                                                font-weight: 800;
+                                            }
+                                            Text {
+                                                text: root.installed-tag == "—" ? root.client-version : root.installed-tag + "  ·  " + root.mc-version;
+                                                color: Theme.text-secondary;
+                                                font-size: 11px;
+                                            }
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Text {
+                                            text: root.current-lang == "ru" ? "Открыть →" : "Manage →";
+                                            color: Theme.accent;
+                                            font-size: 12px;
+                                            font-weight: 700;
+                                        }
+                                    }
+                                }
+
+                                profile-ta := TouchArea {
+                                    mouse-cursor: pointer;
+                                    clicked => { root.active-page = 3; }
+                                }
+                            }
+
+                            // Quick action buttons
+                            HorizontalLayout {
+                                spacing: 10px;
+                                ActionButton { text: root.label-fetch; horizontal-stretch: 1; clicked => { root.fetch-releases(); } }
+                                ActionButton { text: root.label-nav-install; horizontal-stretch: 1; clicked => { root.active-page = 1; } }
+                                ActionButton { text: root.label-nav-system; horizontal-stretch: 1; clicked => { root.active-page = 2; } }
+                                ActionButton { text: root.label-nav-settings; horizontal-stretch: 1; clicked => { root.active-page = 4; } }
+                                ActionButton { text: root.label-open-dir; horizontal-stretch: 1; clicked => { root.open-game-dir(); } }
+                            }
+                        }
+
+                        // PAGE 1: INSTALLATION PIPELINE
+                        page1 := VerticalLayout {
+                            x: 0px;
+                            y: root.active-page == 1 ? 0px : 8px;
+                            width: parent.width;
+                            padding: 24px;
+                            spacing: 14px;
+                            alignment: start;
+                            visible: root.active-page == 1;
+                            opacity: root.active-page == 1 ? 1.0 : 0.0;
+                            animate opacity { duration: 135ms; easing: ease-out; }
+                            animate y { duration: 140ms; easing: ease-out; }
+
+                            Rectangle {
+                                height: 140px;
+                                border-radius: 12px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                clip: true;
+                                Image {
+                                    source: @image-url("assets/install_banner.jpg");
+                                    width: 100%;
+                                    height: 100%;
+                                    image-fit: cover;
+                                }
+                                Rectangle {
+                                    width: 100%;
+                                    height: 100%;
+                                    background: @linear-gradient(180deg, #06090c33 0%, #06090cde 100%);
+                                }
+                                HorizontalLayout {
+                                    padding: 20px;
+                                    alignment: space-between;
+                                    VerticalLayout {
+                                        alignment: end;
+                                        spacing: 3px;
+                                        Text {
+                                            text: root.label-install-title;
+                                            color: #f8fafc;
+                                            font-size: 22px;
+                                            font-weight: 800;
+                                        }
+                                        Text {
+                                            text: root.status-text;
+                                            color: #cbd5e1;
+                                            font-size: 12px;
+                                            overflow: elide;
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        alignment: end;
+                                        ActionButton {
+                                            text: root.is-busy ? "..." : root.label-play;
+                                            primary: true;
+                                            enabled: !root.is-busy;
+                                            clicked => { root.primary-action(); }
+                                        }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 6px;
+                                StageDot { step: 1; current-stage: root.active-stage; label: "GitHub"; }
+                                StageDot { step: 2; current-stage: root.active-stage; label: "Manifest"; }
+                                StageDot { step: 3; current-stage: root.active-stage; label: "JARs"; }
+                                StageDot { step: 4; current-stage: root.active-stage; label: "Libraries"; }
+                                StageDot { step: 5; current-stage: root.active-stage; label: "Assets"; }
+                                StageDot { step: 6; current-stage: root.active-stage; label: "Prepare"; }
+                            }
+
+                            Rectangle {
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 10px;
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        Text {
+                                            text: Math.round(root.progress-percent) + "%  ·  " + root.download-speed;
+                                            color: Theme.text-primary;
+                                            font-size: 14px;
+                                            font-weight: 800;
+                                        }
+                                        Text {
+                                            text: "Pool: " + root.effective-concurrency + "  ·  Cache hits: " + root.cache-hits-text;
+                                            color: Theme.accent;
+                                            font-size: 12px;
+                                            font-weight: 600;
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        height: 10px;
+                                        border-radius: 5px;
+                                        background: Theme.surface-subtle;
+                                        clip: true;
+                                        Rectangle {
+                                            x: 0;
+                                            width: parent.width * Math.clamp(root.progress-percent / 100.0, 0.0, 1.0);
+                                            height: parent.height;
+                                            border-radius: 5px;
+                                            background: Theme.accent;
+                                            animate width { duration: 150ms; easing: ease-out; }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 12px;
+                                        VerticalLayout {
+                                            horizontal-stretch: 2;
+                                            spacing: 2px;
+                                            Text { text: "Current File"; color: Theme.text-secondary; font-size: 10px; }
+                                            Text { text: root.current-file; color: Theme.text-primary; font-size: 12px; font-weight: 600; overflow: elide; }
+                                        }
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 2px;
+                                            Text { text: "Files"; color: Theme.text-secondary; font-size: 10px; }
+                                            Text { text: root.files-progress; color: Theme.text-primary; font-size: 12px; font-weight: 700; }
+                                        }
+                                        VerticalLayout {
+                                            horizontal-stretch: 1;
+                                            spacing: 2px;
+                                            Text { text: "Transferred"; color: Theme.text-secondary; font-size: 10px; }
+                                            Text { text: root.bytes-progress; color: Theme.text-primary; font-size: 12px; font-weight: 700; }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        ActionButton { text: root.label-fetch; clicked => { root.fetch-releases(); } }
+                                        ActionButton { text: root.label-check-ready; clicked => { root.check-ready(); } }
+                                        ActionButton { text: root.label-cancel; enabled: root.is-busy; clicked => { root.cancel-install(); } }
+                                        Rectangle { horizontal-stretch: 1; }
+                                        ActionButton {
+                                            text: root.label-remove;
+                                            danger: true;
+                                            enabled: !root.is-busy && root.installed-tag != "—";
+                                            clicked => { root.confirm-remove-open = true; }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 220px;
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                ScrollView {
+                                    VerticalLayout {
+                                        padding: 12px;
+                                        Text {
+                                            text: root.log-text;
+                                            color: Theme.text-secondary;
+                                            font-size: 11px;
+                                            wrap: word-wrap;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // PAGE 2: SYSTEM REQUIREMENTS
+                        page2 := VerticalLayout {
+                            x: 0px;
+                            y: root.active-page == 2 ? 0px : 8px;
+                            width: parent.width;
+                            padding: 24px;
+                            spacing: 14px;
+                            alignment: start;
+                            visible: root.active-page == 2;
+                            opacity: root.active-page == 2 ? 1.0 : 0.0;
+                            animate opacity { duration: 135ms; easing: ease-out; }
+                            animate y { duration: 140ms; easing: ease-out; }
+
+                            HorizontalLayout {
+                                alignment: space-between;
+                                Text {
+                                    text: root.label-system-title;
+                                    color: Theme.text-primary;
+                                    font-size: 22px;
+                                    font-weight: 800;
+                                    vertical-alignment: center;
+                                }
+                                ActionButton {
+                                    text: root.label-recheck;
+                                    clicked => { root.check-deps(); }
+                                }
+                            }
+
+                            DepRow { name: "ALSA Audio Library";       probe: "libasound.so.2";                       detail: root.dep-alsa-detail;    ok: root.dep-alsa-ok;    ok-label: root.label-ok; missing-label: root.label-missing; }
+                            DepRow { name: "systemd / udev Libraries"; probe: "libudev.so.1";                         detail: root.dep-systemd-detail; ok: root.dep-systemd-ok; ok-label: root.label-ok; missing-label: root.label-missing; }
+                            DepRow { name: "Vulkan ICD Loader";        probe: "libvulkan.so.1";                       detail: root.dep-vulkan-detail;  ok: root.dep-vulkan-ok;  ok-label: root.label-ok; missing-label: root.label-missing; }
+                            DepRow { name: "OpenJDK 25 Runtime";       probe: "/usr/lib/jvm/java-25-openjdk/bin/java"; detail: root.dep-java-detail;   ok: root.dep-java-ok;    ok-label: root.label-ok; missing-label: root.label-missing; }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                ActionButton { text: "Arch Linux";      active: root.current-distro == "arch";   clicked => { root.select-distro("arch"); } }
+                                ActionButton { text: "Ubuntu / Debian"; active: root.current-distro == "ubuntu"; clicked => { root.select-distro("ubuntu"); } }
+                                ActionButton { text: "Fedora";          active: root.current-distro == "fedora"; clicked => { root.select-distro("fedora"); } }
+                            }
+
+                            Rectangle {
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 8px;
+                                    Text { text: root.label-sudo-note; color: Theme.text-secondary; font-size: 12px; wrap: word-wrap; }
+                                    Rectangle {
+                                        border-radius: 6px;
+                                        background: Theme.canvas;
+                                        border-width: 1px;
+                                        border-color: Theme.border;
+                                        HorizontalLayout {
+                                            padding: 12px;
+                                            Text { text: root.install-cmd; color: Theme.accent; font-size: 12px; wrap: word-wrap; }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // PAGE 3: PROFILES
+                        page3 := VerticalLayout {
+                            x: 0px;
+                            y: root.active-page == 3 ? 0px : 8px;
+                            width: parent.width;
+                            padding: 24px;
+                            spacing: 14px;
+                            alignment: start;
+                            visible: root.active-page == 3;
+                            opacity: root.active-page == 3 ? 1.0 : 0.0;
+                            animate opacity { duration: 135ms; easing: ease-out; }
+                            animate y { duration: 140ms; easing: ease-out; }
+
+                            Text {
+                                text: root.label-profiles-title;
+                                color: Theme.text-primary;
+                                font-size: 22px;
+                                font-weight: 800;
+                            }
+
+                            Rectangle {
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding: 18px;
+                                    spacing: 14px;
+
+                                    HorizontalLayout {
+                                        spacing: 14px;
+                                        Rectangle {
+                                            width: 52px;
+                                            height: 52px;
+                                            border-radius: 10px;
+                                            clip: true;
+                                            Image {
+                                                source: @image-url("assets/app_emblem.jpg");
+                                                width: 100%;
+                                                height: 100%;
+                                                image-fit: cover;
+                                            }
+                                        }
+                                        VerticalLayout {
+                                            alignment: center;
+                                            spacing: 2px;
+                                            Text { text: root.active-nickname; color: Theme.text-primary; font-size: 18px; font-weight: 800; }
+                                            Text { text: "Offline Profile  ·  3–16 chars (A-Z, 0-9, _)"; color: Theme.text-secondary; font-size: 12px; }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 10px;
+                                        LineEdit {
+                                            text <=> root.nickname-draft;
+                                            horizontal-stretch: 1;
+                                            placeholder-text: "Player";
+                                        }
+                                        ActionButton {
+                                            text: root.label-save;
+                                            active: true;
+                                            clicked => { root.save-profile(root.nickname-draft); }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        alignment: space-between;
+                                        spacing: 10px;
+                                        Text {
+                                            text: root.game-dir;
+                                            color: Theme.text-secondary;
+                                            font-size: 11px;
+                                            overflow: elide;
+                                            vertical-alignment: center;
+                                            horizontal-stretch: 1;
+                                        }
+                                        ActionButton { text: root.label-open-dir; clicked => { root.open-game-dir(); } }
+                                    }
+                                }
+                            }
+                        }
+
+                        // PAGE 4: SETTINGS
+                        page4 := VerticalLayout {
+                            x: 0px;
+                            y: root.active-page == 4 ? 0px : 8px;
+                            width: parent.width;
+                            padding: 24px;
+                            spacing: 14px;
+                            alignment: start;
+                            visible: root.active-page == 4;
+                            opacity: root.active-page == 4 ? 1.0 : 0.0;
+                            animate opacity { duration: 135ms; easing: ease-out; }
+                            animate y { duration: 140ms; easing: ease-out; }
+
+                            Text {
+                                text: root.label-settings-title;
+                                color: Theme.text-primary;
+                                font-size: 22px;
+                                font-weight: 800;
+                            }
+
+                            Rectangle {
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 12px;
+
+                                    Text { text: root.label-theme; color: Theme.text-primary; font-size: 13px; font-weight: 700; }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        ActionButton { text: "Obsidian Dark"; active: root.current-theme == "dark";  clicked => { root.set-theme("dark"); } }
+                                        ActionButton { text: "Daybreak Light"; active: root.current-theme == "light"; clicked => { root.set-theme("light"); } }
+                                    }
+
+                                    Text { text: root.label-accent; color: Theme.text-primary; font-size: 13px; font-weight: 700; }
+                                    HorizontalLayout {
+                                        spacing: 10px;
+                                        AccentSwatch { swatch: #10b981; hex: "#10b981"; current: root.current-accent; picked(h) => { root.set-accent(h); } }
+                                        AccentSwatch { swatch: #38bdf8; hex: "#38bdf8"; current: root.current-accent; picked(h) => { root.set-accent(h); } }
+                                        AccentSwatch { swatch: #f59e0b; hex: "#f59e0b"; current: root.current-accent; picked(h) => { root.set-accent(h); } }
+                                        AccentSwatch { swatch: #a78bfa; hex: "#a78bfa"; current: root.current-accent; picked(h) => { root.set-accent(h); } }
+                                        AccentSwatch { swatch: #fb7185; hex: "#fb7185"; current: root.current-accent; picked(h) => { root.set-accent(h); } }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 10px;
+
+                                    Text {
+                                        text: root.label-concurrency + "  ·  " + root.effective-concurrency + " active";
+                                        color: Theme.text-primary;
+                                        font-size: 13px;
+                                        font-weight: 700;
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        ActionButton { text: "Auto"; active: root.concurrency-setting == 0;  clicked => { root.set-concurrency(0); } }
+                                        ActionButton { text: "8";    active: root.concurrency-setting == 8;  clicked => { root.set-concurrency(8); } }
+                                        ActionButton { text: "12";   active: root.concurrency-setting == 12; clicked => { root.set-concurrency(12); } }
+                                        ActionButton { text: "16";   active: root.concurrency-setting == 16; clicked => { root.set-concurrency(16); } }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                border-radius: 10px;
+                                border-width: 1px;
+                                border-color: Theme.border;
+                                background: Theme.surface;
+                                VerticalLayout {
+                                    padding: 16px;
+                                    spacing: 12px;
+
+                                    Text { text: root.label-display; color: Theme.text-primary; font-size: 13px; font-weight: 700; }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        ActionButton { text: root.use-wayland ? "Wayland: ON" : "Wayland: OFF"; active: root.use-wayland; clicked => { root.toggle-wayland(); } }
+                                        ActionButton { text: root.fullscreen ? "Fullscreen: ON" : "Fullscreen: OFF"; active: root.fullscreen; clicked => { root.toggle-fullscreen(); } }
+                                    }
+                                    HorizontalLayout {
+                                        spacing: 8px;
+                                        ActionButton { text: "1280x720";  active: root.resolution-label == "1280x720";  clicked => { root.set-resolution(1280, 720); } }
+                                        ActionButton { text: "1920x1080"; active: root.resolution-label == "1920x1080"; clicked => { root.set-resolution(1920, 1080); } }
+                                        ActionButton { text: "2560x1440"; active: root.resolution-label == "2560x1440"; clicked => { root.set-resolution(2560, 1440); } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Feedback banner
+                if root.error-text != "" || root.notice-text != "": Rectangle {
+                    height: 44px;
+                    background: root.error-text != "" ? Theme.danger.with-alpha(0.16) : Theme.accent-soft;
+                    border-width: 1px;
+                    border-color: root.error-text != "" ? Theme.danger : Theme.accent;
+
+                    HorizontalLayout {
+                        padding-left: 16px;
+                        padding-right: 12px;
+                        spacing: 10px;
+                        Text {
+                            text: root.error-text != "" ? root.error-text : root.notice-text;
+                            color: root.error-text != "" ? Theme.danger : Theme.text-primary;
+                            font-size: 12px;
+                            font-weight: 600;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            horizontal-stretch: 1;
+                        }
+                        ActionButton {
+                            text: "OK";
+                            clicked => { root.clear-banners(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Confirmation dialog for destructive release removal (animated fade + slide)
+    Rectangle {
+        width: 100%;
+        height: 100%;
+        visible: root.confirm-remove-open;
+        opacity: root.confirm-remove-open ? 1.0 : 0.0;
+        background: #00000099;
+        animate opacity { duration: 130ms; easing: ease-out; }
+
+        TouchArea {}
+
+        Rectangle {
+            width: 440px;
+            height: 184px;
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2 + (root.confirm-remove-open ? 0px : 10px);
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.border;
+            background: Theme.surface;
+            animate y { duration: 145ms; easing: ease-out; }
+
+            VerticalLayout {
+                padding: 22px;
+                spacing: 12px;
+
+                Text {
+                    text: root.label-confirm-title;
+                    color: Theme.text-primary;
+                    font-size: 17px;
+                    font-weight: 800;
+                }
+                Text {
+                    text: root.label-confirm-desc;
+                    color: Theme.text-secondary;
+                    font-size: 12px;
+                    wrap: word-wrap;
+                }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalLayout {
+                    alignment: end;
+                    spacing: 10px;
+                    ActionButton {
+                        text: root.label-confirm-no;
+                        clicked => { root.confirm-remove-open = false; }
+                    }
+                    ActionButton {
+                        text: root.label-confirm-yes;
+                        danger: true;
+                        clicked => { root.confirm-remove-release(); }
+                    }
+                }
+            }
+        }
+    }
+}
